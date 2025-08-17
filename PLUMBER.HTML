@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>PrimeFlow Plumbing — Fast. Clean. Reliable.</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <style>
+    :root{
+      --bg-1:#0b0f1a;
+      --bg-2:#0d1f2d;
+      --bg-3:#0c1424;
+      --card:rgba(255,255,255,.06);
+      --glass:rgba(255,255,255,.08);
+      --txt:#e7edf5;
+      --muted:#a6b3c3;
+      --brand:#35e0ff;
+      --brand-2:#7afcc2;
+      --accent:#4dd4ff;
+      --danger:#ff6b6b;
+      --ok:#25d366;
+      --shadow:0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.05);
+      --radius:18px;
+      --gap:20px;
+      --max:1200px;
+      --speed:650ms;
+      --easing:cubic-bezier(.2,.8,.2,1);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--txt);
+      background: radial-gradient(1200px 600px at 10% -10%, #123, transparent 60%),
+                  radial-gradient(800px 500px at 90% 10%, #03223a 0, transparent 55%),
+                  linear-gradient(135deg,var(--bg-1),var(--bg-2) 40%,var(--bg-3));
+      background-attachment: fixed, fixed, fixed;
+      line-height:1.6;
+      overflow-x:hidden;
+      scroll-behavior:smooth;
+    }
+
+    /* Animated background sheen */
+    body::before{
+      content:"";
+      position:fixed; inset:-20% -10% auto -10%;
+      height:70%;
+      background: conic-gradient(from 90deg at 50% 50%,rgba(53,224,255,.08),rgba(122,252,194,.08),transparent 40%);
+      filter: blur(60px) saturate(120%);
+      animation: drift 18s linear infinite alternate;
+      pointer-events:none; z-index:0;
+    }
+    @keyframes drift{to{transform: translate3d(0,-40px,0) rotate(10deg)}}
+
+    /* Layout */
+    .container{width:min(100%,var(--max)); margin:0 auto; padding:0 20px}
+    header{
+      position:sticky; top:0; z-index:50; backdrop-filter:saturate(140%) blur(10px);
+      background:linear-gradient(to bottom, rgba(5,10,20,.7), rgba(5,10,20,.35) 70%, transparent);
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .nav{
+      display:flex; align-items:center; justify-content:space-between; gap:20px;
+      padding:14px 0;
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--txt);
+      font-weight:700; letter-spacing:.3px;
+    }
+    .brand-mark{
+      width:34px; height:34px; display:grid; place-items:center; border-radius:12px;
+      background:linear-gradient(135deg, rgba(53,224,255,.25), rgba(122,252,194,.18));
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 8px 22px rgba(0,0,0,.35);
+      position:relative; overflow:hidden;
+    }
+    .brand-mark::before,.brand-mark::after{
+      content:""; position:absolute; border-radius:50%;
+      background: radial-gradient(circle at 30% 30%, rgba(53,224,255,.9), transparent 60%);
+      filter: blur(6px);
+    }
+    .brand-mark::before{width:70%; height:70%; left:-10%; top:-10%}
+    .brand-mark::after{width:50%; height:50%; right:-10%; bottom:-10%}
+    .nav a{color:var(--muted); text-decoration:none; font-weight:600}
+    .menu{display:flex; gap:18px; align-items:center; flex-wrap:wrap}
+    .menu a{padding:8px 10px; border-radius:10px; transition:color .2s ease, background .2s ease}
+    .menu a:hover{color:var(--txt); background:rgba(255,255,255,.05)}
+    .cta{
+      background:linear-gradient(135deg,var(--brand),var(--brand-2));
+      color:#00121b; border:none; padding:10px 14px; border-radius:12px; font-weight:800;
+      box-shadow: 0 10px 20px rgba(53,224,255,.25), inset 0 -1px 0 rgba(0,0,0,.2);
+      transition: transform .15s var(--easing), box-shadow .2s ease;
+      text-decoration:none; display:inline-flex; align-items:center; gap:10px;
+    }
+    .cta:hover{transform: translateY(-1px); box-shadow: 0 16px 26px rgba(53,224,255,.32)}
+    .cta:active{transform: translateY(0)}
+
+    /* Scroll progress */
+    .progress{position:fixed; top:0; left:0; height:3px; width:0; background:linear-gradient(90deg,var(--brand),var(--brand-2)); z-index:60; box-shadow:0 0 12px var(--brand)}
+    
+    /* Section base */
+    section{position:relative; padding:84px 0; z-index:1}
+    .eyebrow{display:inline-block; font-size:.82rem; letter-spacing:.18em; text-transform:uppercase; color:var(--muted)}
+    h1,h2,h3{margin:10px 0 10px}
+    h1{
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      line-height:1.1;
+      background: linear-gradient(90deg, #fff, #bfefff 40%, #b4ffe8 70%, #fff);
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+      filter: drop-shadow(0 6px 24px rgba(53,224,255,.12));
+    }
+    h2{font-size: clamp(1.6rem, 3vw, 2.4rem)}
+    p.lead{font-size: clamp(1.05rem, 1.4vw, 1.2rem); color:var(--muted)}
+
+    /* Cards / glass */
+    .card{
+      background: var(--card);
+      border:1px solid rgba(255,255,255,.08);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      padding: 22px;
+      transition: transform .35s var(--easing), background .35s var(--easing), border-color .35s var(--easing);
+      will-change: transform;
+    }
+    .card:hover{transform: translateY(-6px)}
+    .grid{
+      display:grid; gap:var(--gap);
+      grid-template-columns: repeat(12, 1fr);
+    }
+    .span-4{grid-column: span 12}
+    @media(min-width:720px){ .span-4{grid-column: span 6} }
+    @media(min-width:980px){ .span-4{grid-column: span 4} }
+
+    /* Reveal animation */
+    .reveal{opacity:0; transform: translateY(24px) scale(.98); filter: saturate(.8) blur(.4px)}
+    .reveal.in{opacity:1; transform: translateY(0) scale(1); filter:none; transition: opacity .7s var(--easing), transform .7s var(--easing), filter .7s var(--easing)}
+
+    /* Hero */
+    #hero{padding-top:110px}
+    .hero-wrap{display:grid; gap:26px; align-items:center}
+    .hero-actions{display:flex; gap:12px; flex-wrap:wrap}
+    .stat{
+      display:flex; align-items:center; gap:8px; color:var(--muted); font-weight:600;
+      background: rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08);
+      padding:8px 12px; border-radius:99px;
+    }
+    .hero-orbs{position:absolute; inset:0; pointer-events:none; z-index:-1}
+    .orb{
+      position:absolute; width:520px; height:520px; border-radius:50%;
+      background: radial-gradient(circle at 30% 30%, rgba(53,224,255,.28), transparent 60%),
+                  radial-gradient(circle at 70% 70%, rgba(122,252,194,.22), transparent 60%);
+      filter: blur(24px);
+      mix-blend-mode: screen;
+      opacity:.55;
+      animation: float 12s ease-in-out infinite alternate;
+    }
+    .orb.o1{left:-200px; top:-120px; animation-delay:-2s}
+    .orb.o2{right:-220px; top:-40px; animation-delay:-4s}
+    .orb.o3{left:40%; bottom:-280px; width:680px; height:680px; animation-delay:-1s}
+    @keyframes float{to{transform: translate3d(0,-30px,0)}}
+
+    /* Services */
+    .service-icon{
+      width:42px; height:42px; display:grid; place-items:center; border-radius:12px; font-size:20px;
+      background: linear-gradient(135deg, rgba(53,224,255,.22), rgba(122,252,194,.18));
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
+    }
+    .pill{
+      display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px;
+      background: rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); color:var(--muted); font-weight:600; font-size:.9rem;
+    }
+
+    /* Benefits */
+    .benefit{display:flex; gap:14px; align-items:flex-start}
+    .tick{
+      width:28px; height:28px; border-radius:50%;
+      display:grid; place-items:center; background: linear-gradient(135deg, rgba(122,252,194,.25), rgba(53,224,255,.2));
+      border:1px solid rgba(255,255,255,.14); color:#041217; font-weight:900;
+    }
+    .meter{
+      height:10px; border-radius:999px; background:rgba(255,255,255,.06); overflow:hidden; border:1px solid rgba(255,255,255,.08)
+    }
+    .meter > i{display:block; height:100%; background: linear-gradient(90deg, var(--brand), var(--brand-2)); width:70%}
+
+    /* Process */
+    .steps{display:grid; gap:var(--gap)}
+    @media(min-width:900px){
+      .steps{grid-template-columns: repeat(4, 1fr)}
+    }
+    .step{position:relative; padding-top:12px}
+    .step .num{
+      width:36px; height:36px; border-radius:10px; display:grid; place-items:center; font-weight:800; color:#07212b;
+      background:linear-gradient(135deg,var(--brand),var(--brand-2)); box-shadow:0 10px 20px rgba(53,224,255,.3)
+    }
+    .step::after{
+      content:""; position:absolute; top:28px; left:46px; right:-20px; height:2px; background:linear-gradient(90deg, rgba(53,224,255,.2), transparent);
+    }
+    .step:last-child::after{display:none}
+
+    /* Pricing */
+    .pricing{display:grid; gap:var(--gap)}
+    @media(min-width:980px){ .pricing{grid-template-columns:repeat(3,1fr)} }
+    .price-card{position:relative}
+    .price{font-size:2rem; font-weight:900}
+    .badge{
+      position:absolute; top:-14px; right:16px; font-size:.78rem; letter-spacing:.12em; text-transform:uppercase;
+      padding:6px 10px; border-radius:999px; background:linear-gradient(135deg, var(--brand), var(--brand-2)); color:#061a21; font-weight:900;
+      box-shadow:0 10px 20px rgba(53,224,255,.25)
+    }
+
+    /* Contact */
+    form{display:grid; gap:14px}
+    .row{display:grid; gap:14px}
+    @media(min-width:760px){ .row{grid-template-columns:1fr 1fr} }
+    label{font-weight:700; font-size:.95rem}
+    input, select, textarea{
+      width:100%; background: rgba(255,255,255,.04); color:var(--txt);
+      border:1px solid rgba(255,255,255,.12); border-radius:12px; padding:12px 14px; outline:none;
+      transition:border-color .2s ease, background .2s ease, box-shadow .2s ease;
+    }
+    textarea{min-height:120px; resize:vertical}
+    input:focus, select:focus, textarea:focus{
+      border-color: rgba(53,224,255,.6);
+      box-shadow: 0 0 0 6px rgba(53,224,255,.08);
+      background: rgba(255,255,255,.06);
+    }
+    .note{color:var(--muted); font-size:.9rem}
+
+    /* Footer */
+    footer{padding:40px 0; color:var(--muted); border-top:1px solid rgba(255,255,255,.08)}
+
+    /* Floating call bubble */
+    .call-bubble{
+      position:fixed; right:18px; bottom:18px; z-index:40;
+      background:linear-gradient(135deg,var(--brand),var(--brand-2)); color:#071821; font-weight:900;
+      padding:12px 14px; border-radius:16px; box-shadow:0 18px 30px rgba(53,224,255,.35);
+      display:flex; align-items:center; gap:10px; cursor:pointer; user-select:none;
+      transition: transform .25s var(--easing), box-shadow .2s ease;
+    }
+    .call-bubble:hover{transform: translateY(-3px) scale(1.02)}
+    .call-bubble small{display:block; font-weight:700; opacity:.8}
+
+    /* Toast */
+    .toast{
+      position:fixed; left:50%; bottom:20px; transform:translateX(-50%) translateY(20px);
+      background:rgba(22,32,44,.9); border:1px solid rgba(255,255,255,.12); color:var(--txt);
+      padding:12px 16px; border-radius:12px; box-shadow: var(--shadow); opacity:0; pointer-events:none;
+      transition: opacity .25s var(--easing), transform .25s var(--easing);
+    }
+    .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+  </style>
+</head>
+<body>
+  <a href="#main" class="visually-hidden">Skip to content</a>
+  <div class="progress" id="progress"></div>
+
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#hero" aria-label="Home">
+        <span class="brand-mark" aria-hidden="true">💧</span>
+        <span>PrimeFlow Plumbing</span>
+      </a>
+      <nav class="menu" aria-label="Primary">
+        <a href="#services">Services</a>
+        <a href="#benefits">Why us</a>
+        <a href="#process">Process</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#contact" class="cta">Request a quote →</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 1. Hero -->
+    <section id="hero" aria-labelledby="h-hero">
+      <div class="hero-orbs">
+        <div class="orb o1"></div>
+        <div class="orb o2"></div>
+        <div class="orb o3"></div>
+      </div>
+      <div class="container hero-wrap">
+        <span class="eyebrow reveal">24/7 emergency response</span>
+        <h1 id="h-hero" class="reveal">Fast. Clean. Reliable plumbing—done right the first time.</h1>
+        <p class="lead reveal">From burst pipes to luxury bathroom installs, certified pros arrive prepared, protect your space, and finish with precision.</p>
+        <div class="hero-actions reveal">
+          <a href="#contact" class="cta">Book a technician</a>
+          <span class="stat" title="Typical response time">⚡ <strong>60–90 min average response</strong></span>
+          <span class="stat" title="Satisfaction guarantee">✅ <strong>100% workmanship guarantee</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Services -->
+    <section id="services" aria-labelledby="h-services">
+      <div class="container">
+        <span class="eyebrow reveal">Our services</span>
+        <h2 id="h-services" class="reveal">Everything your home or site needs</h2>
+        <p class="lead reveal">Transparent pricing, neat work, and premium materials. No surprises—only solutions.</p>
+
+        <div class="grid" style="margin-top:26px">
+          <article class="card span-4 reveal tilt">
+            <div class="service-icon" aria-hidden="true">🔧</div>
+            <h3>Emergency repairs</h3>
+            <p class="muted">Burst pipes, leaks, blocked drains—rapid diagnostics and immediate fixes.</p>
+            <div class="pill">ETA: 60–90 min</div>
+          </article>
+
+          <article class="card span-4 reveal tilt">
+            <div class="service-icon" aria-hidden="true">🚿</div>
+            <h3>Bathroom & kitchen</h3>
+            <p class="muted">Faucets, showers, sinks, disposals, and premium fixture installations.</p>
+            <div class="pill">Upfront quotes</div>
+          </article>
+
+          <article class="card span-4 reveal tilt">
+            <div class="service-icon" aria-hidden="true">🔥</div>
+            <h3>Water heaters</h3>
+            <p class="muted">Gas, electric, tankless—repair, replacement, descaling, and safety checks.</p>
+            <div class="pill">Efficiency tune-ups</div>
+          </article>
+
+          <article class="card span-4 reveal tilt">
+            <div class="service-icon" aria-hidden="true">🧰</div>
+            <h3>Piping & repiping</h3>
+            <p class="muted">Copper, PEX, PVC—code-compliant installs with minimal disruption.</p>
+            <div class="pill">Permit-ready</div>
+          </article>
+
+          <article class="card span-4 reveal tilt">
+            <div class="service-icon" aria-hidden="true">🚽</div>
+            <h3>Toilets & drains</h3>
+            <p class="muted">Clogs cleared, seals replaced, slow drains fixed, odors eliminated.</p>
+            <div class="pill">Camera inspections</div>
+          </article>
+
+          <article class="card span-4 reveal tilt">
+            <div class="service-icon" aria-hidden="true">💦</div>
+            <h3>Leak detection</h3>
+            <p class="muted">Non-invasive tracing to find hidden leaks before they escalate.</p>
+            <div class="pill">Moisture mapping</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Benefits -->
+    <section id="benefits" aria-labelledby="h-benefits">
+      <div class="container">
+        <span class="eyebrow reveal">Why choose us</span>
+        <h2 id="h-benefits" class="reveal">Clean work. Clear communication. Consistent quality.</h2>
+
+        <div class="grid" style="margin-top:26px">
+          <div class="span-4 card reveal">
+            <div class="benefit">
+              <div class="tick">✓</div>
+              <div>
+                <h3>Respect for your space</h3>
+                <p class="muted">Floor protection, shoe covers, and a spotless wrap-up—so it looks like we were never there.</p>
+              </div>
+            </div>
+            <div class="meter" aria-hidden="true" style="margin-top:12px"><i style="width:95%"></i></div>
+          </div>
+
+          <div class="span-4 card reveal">
+            <div class="benefit">
+              <div class="tick">✓</div>
+              <div>
+                <h3>Upfront, itemized pricing</h3>
+                <p class="muted">Every option explained before work begins. No surprise add-ons.</p>
+              </div>
+            </div>
+            <div class="meter" aria-hidden="true" style="margin-top:12px"><i style="width:90%"></i></div>
+          </div>
+
+          <div class="span-4 card reveal">
+            <div class="benefit">
+              <div class="tick">✓</div>
+              <div>
+                <h3>Certified, insured technicians</h3>
+                <p class="muted">Experienced pros who follow code and stand behind their work.</p>
+              </div>
+            </div>
+            <div class="meter" aria-hidden="true" style="margin-top:12px"><i style="width:92%"></i></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Process -->
+    <section id="process" aria-labelledby="h-process">
+      <div class="container">
+        <span class="eyebrow reveal">How it works</span>
+        <h2 id="h-process" class="reveal">Simple, efficient, and respectful of your time</h2>
+
+        <div class="steps" style="margin-top:22px">
+          <div class="card step reveal tilt">
+            <div class="num" aria-hidden="true">1</div>
+            <h3>Call or request</h3>
+            <p class="muted">Share the issue, photos optional. You’ll get a clear arrival window.</p>
+          </div>
+
+          <div class="card step reveal tilt">
+            <div class="num" aria-hidden="true">2</div>
+            <h3>On-site assessment</h3>
+            <p class="muted">We diagnose efficiently and present options with transparent pricing.</p>
+          </div>
+
+          <div class="card step reveal tilt">
+            <div class="num" aria-hidden="true">3</div>
+            <h3>Approval & repair</h3>
+            <p class="muted">Work begins only after your go‑ahead. We protect surfaces and clean up.</p>
+          </div>
+
+          <div class="card step reveal tilt">
+            <div class="num" aria-hidden="true">4</div>
+            <h3>Quality check</h3>
+            <p class="muted">We test thoroughly and walk you through maintenance tips.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Pricing -->
+    <section id="pricing" aria-labelledby="h-pricing">
+      <div class="container">
+        <span class="eyebrow reveal">Pricing</span>
+        <h2 id="h-pricing" class="reveal">Fair rates. Premium results.</h2>
+        <p class="lead reveal">You’ll always see the scope, parts, and labor before work begins.</p>
+
+        <div class="pricing" style="margin-top:22px">
+          <article class="card price-card reveal tilt">
+            <h3>Essential visit</h3>
+            <p class="muted">Ideal for quick fixes</p>
+            <div class="price">$79 call-out</div>
+            <ul>
+              <li>• Diagnostic + estimate</li>
+              <li>• Minor adjustments included</li>
+              <li>• Same-day scheduling</li>
+            </ul>
+            <a href="#contact" class="cta" style="margin-top:12px">Book essential</a>
+          </article>
+
+          <article class="card price-card reveal tilt" style="border-color:rgba(53,224,255,.45)">
+            <div class="badge">Most popular</div>
+            <h3>Standard repair</h3>
+            <p class="muted">Common leaks & blockages</p>
+            <div class="price">From $189</div>
+            <ul>
+              <li>• Parts & labor itemized</li>
+              <li>• 12‑month workmanship warranty</li>
+              <li>• Protective floor coverings</li>
+            </ul>
+            <a href="#contact" class="cta" style="margin-top:12px">Book standard</a>
+          </article>
+
+          <article class="card price-card reveal tilt">
+            <h3>Premium install</h3>
+            <p class="muted">Heaters, fixtures, repipes</p>
+            <div class="price">Custom quote</div>
+            <ul>
+              <li>• Site inspection & plan</li>
+              <li>• Permits where required</li>
+              <li>• Post‑install quality audit</li>
+            </ul>
+            <a href="#contact" class="cta" style="margin-top:12px">Start a quote</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Contact -->
+    <section id="contact" aria-labelledby="h-contact">
+      <div class="container">
+        <span class="eyebrow reveal">Request a quote</span>
+        <h2 id="h-contact" class="reveal">Tell us what’s going on</h2>
+        <p class="lead reveal">We’ll confirm your window and send a pro with the right parts.</p>
+
+        <form id="quoteForm" class="reveal">
+          <div class="row">
+            <div>
+              <label for="name">Full name</label>
+              <input id="name" name="name" autocomplete="name" placeholder="Enter your full name" required />
+            </div>
+            <div>
+              <label for="phone">Phone</label>
+              <input id="phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="e.g. 071 000 0000" pattern="[0-9+\-\s()]{7,}" required />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+            </div>
+            <div>
+              <label for="service">Service</label>
+              <select id="service" name="service" required>
+                <option value="">Select a service…</option>
+                <option>Emergency repair</option>
+                <option>Bathroom/Kitchen</option>
+                <option>Water heater</option>
+                <option>Piping/Repiping</option>
+                <option>Toilets/Drains</option>
+                <option>Leak detection</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="message">Describe the issue</label>
+            <textarea id="message" name="message" placeholder="Where is the issue, when did it start, and any access notes?" required></textarea>
+          </div>
+          <div class="row">
+            <div>
+              <label for="address">Address</label>
+              <input id="address" name="address" autocomplete="street-address" placeholder="Street, suburb, city" required />
+            </div>
+            <div>
+              <label for="time">Preferred time</label>
+              <input id="time" name="time" type="text" placeholder="e.g. Today 2–4pm" />
+            </div>
+          </div>
+          <div class="note">By submitting, you agree to be contacted about your request. We don’t share your details.</div>
+          <button class="cta" type="submit" style="margin-top:6px">Submit request →</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between">
+      <div>© <span id="year"></span> PrimeFlow Plumbing. All rights reserved.</div>
+      <div>📍 Local, licensed & insured • 🚚 24/7 emergency response</div>
+    </div>
+  </footer>
+
+  <div class="call-bubble" id="callBubble" role="button" aria-label="Call now">
+    📞 <div><strong>Call now</strong><small>Immediate assistance</small></div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Thanks! Your request has been received. We’ll be in touch shortly.</div>
+
+  <script>
+    // Year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // IntersectionObserver: reveal on scroll
+    const observer = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){ e.target.classList.add('in'); observer.unobserve(e.target); }
+      });
+    }, {threshold:.18});
+    document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+    // Scroll progress
+    const progress = document.getElementById('progress');
+    const onScroll = ()=>{
+      const h = document.documentElement;
+      const scrolled = (h.scrollTop)/(h.scrollHeight - h.clientHeight);
+      progress.style.width = (scrolled*100)+'%';
+      // Parallax orbs
+      const y = window.scrollY;
+      document.querySelectorAll('.orb').forEach((o,i)=>{
+        const depth = (i+1)*0.06;
+        o.style.transform = `translateY(${-(y*depth)}px)`;
+      });
+    };
+    document.addEventListener('scroll', onScroll, {passive:true});
+    onScroll();
+
+    // Subtle 3D tilt for cards
+    const tiltTargets = document.querySelectorAll('.tilt');
+    tiltTargets.forEach(card=>{
+      card.addEventListener('mousemove', (e)=>{
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left)/r.width - .5;
+        const y = (e.clientY - r.top)/r.height - .5;
+        card.style.transform = `rotateX(${(-y*6).toFixed(2)}deg) rotateY(${(x*6).toFixed(2)}deg) translateY(-6px)`;
+      });
+      card.addEventListener('mouseleave', ()=>{ card.style.transform = 'translateY(0)'; });
+    });
+
+    // Form handler (demo)
+    const form = document.getElementById('quoteForm');
+    const toast = document.getElementById('toast');
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      toast.classList.add('show');
+      setTimeout(()=>toast.classList.remove('show'), 3000);
+      form.reset();
+    });
+
+    // Call bubble (demo click)
+    document.getElementById('callBubble').addEventListener('click', ()=>{
+      toast.textContent = 'Calling the dispatch desk… (demo)';
+      toast.classList.add('show');
+      setTimeout(()=>{
+        toast.classList.remove('show');
+        toast.textContent = 'Thanks! Your request has been received. We’ll be in touch shortly.';
+      }, 2500);
+    });
+
+    // Accessibility: reduce motion preference
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handleReduce = () => {
+      const reduce = mq.matches;
+      document.documentElement.style.setProperty('scroll-behavior', reduce ? 'auto' : 'smooth');
+      document.querySelectorAll('.orb').forEach(o=> o.style.animation = reduce ? 'none' : '');
+      tiltTargets.forEach(card=>{
+        if(reduce){ card.style.transform = ''; }
+      });
+    };
+    mq.addEventListener ? mq.addEventListener('change', handleReduce) : mq.addListener(handleReduce);
+    handleReduce();
+  </script>
+
+  <style>
+    /* Utility & minor tweaks after script for specificity */
+    .muted{color:var(--muted)}
+    .visually-hidden{position:absolute; left:-10000px; top:auto; width:1px; height:1px; overflow:hidden}
+  </style>
+</body>
+</html>
